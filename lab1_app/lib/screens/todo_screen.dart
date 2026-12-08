@@ -1,7 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../api/todo_api.dart';
 import '../models/todo.dart';
+//  I
+// import '../todos/cubit/todo_cubit.dart';
+// import '../todos/cubit/todo_state.dart';
+//  II
+import '../todos/bloc/todo_bloc.dart';
+import '../todos/bloc/todo_event.dart';
+import '../todos/bloc/todo_state.dart';
 
 class TodoScreen extends StatefulWidget {
   const TodoScreen({super.key});
@@ -11,19 +18,7 @@ class TodoScreen extends StatefulWidget {
 }
 
 class _TodoScreenState extends State<TodoScreen> {
-  final List<Todo> _todos = [];
-  final List<String> _log = [];
   final TextEditingController _textController = TextEditingController();
-
-  int _nextId = 201;
-  bool _loading = true;
-  String? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
 
   @override
   void dispose() {
@@ -31,41 +26,12 @@ class _TodoScreenState extends State<TodoScreen> {
     super.dispose();
   }
 
-  Future<void> _load() async {
-    try {
-      final todos = await fetchTodos(path: '/nope',
-        onLog: (message) {
-          if (!mounted) return;
-          setState(() {
-            _log.add(message);
-          });
-        },
-      );
-      if (!mounted) return;
-      setState(() {
-        _todos.addAll(todos);
-        _loading = false;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _error = 'Failed to load todos';
-        _loading = false;
-      });
-    }
-  }
-
   void _addTodo(String title) {
     if (title.trim().isEmpty) return;
-
-    setState(() {
-      _todos.add(Todo(
-        userId: 1,
-        id: _nextId++,
-        title: title.trim(),
-        completed: false,
-      ));
-    });
+    //  I
+    // context.read<TodoCubit>().add(title);
+    // II
+    context.read<TodoBloc>().add(AddTodo(title));
     _textController.clear();
   }
 
@@ -105,21 +71,21 @@ class _TodoScreenState extends State<TodoScreen> {
     );
   }
 
-  Widget _buildList() {
-    if (_loading) {
+  Widget _buildList(TodoState state) {
+    if (state.loading) {
       return const Center(child: CircularProgressIndicator());
     }
-    final error = _error;
+    final error = state.error;
     if (error != null) {
       return Center(child: Text(error));
     }
-    if (_todos.isEmpty) {
+    if (state.todos.isEmpty) {
       return const Center(child: Text('Nothing to do yet.'));
     }
     return ListView.builder(
-      itemCount: _todos.length,
+      itemCount: state.todos.length,
       itemBuilder: (context, index) {
-        final todo = _todos[index];
+        final todo = state.todos[index];
         return Dismissible(
           key: ValueKey(todo.id),
           direction: DismissDirection.endToStart,
@@ -132,10 +98,12 @@ class _TodoScreenState extends State<TodoScreen> {
           onDismissed: (_) {
             final removedTodo = todo;
             final removedIndex = index;
-
-            setState(() {
-              _todos.removeWhere((t) => t.id == todo.id);
-            });
+            // I
+            // final store = context.read<TodoCubit>();
+            // store.remove(todo.id);
+            // II
+            final store = context.read<TodoBloc>();
+            store.add(RemoveTodo(todo.id));
 
             ScaffoldMessenger.of(context).clearSnackBars();
             ScaffoldMessenger.of(context).showSnackBar(
@@ -143,27 +111,22 @@ class _TodoScreenState extends State<TodoScreen> {
                 content: Text('Removed "${removedTodo.title}"'),
                 action: SnackBarAction(
                   label: 'Undo',
-                  onPressed: () {
-                    setState(() {
-                      _todos.insert(removedIndex, removedTodo);
-                    });
-                  },
+                  // I
+                  // onPressed: () => store.restore(removedTodo, removedIndex),
+                  // II
+                  onPressed: () =>
+                      store.add(RestoreTodo(removedTodo, removedIndex)),
                 ),
               ),
             );
           },
           child: TodoTile(
             todo: todo,
-            onChanged: (val) {
-              setState(() {
-                _todos[index] = Todo(
-                  userId: todo.userId,
-                  id: todo.id,
-                  title: todo.title,
-                  completed: val ?? false,
-                );
-              });
-            },
+            // I
+            // onChanged: (_) => context.read<TodoCubit>().toggle(todo.id),
+            // II
+            onChanged: (_) =>
+                context.read<TodoBloc>().add(ToggleTodo(todo.id)),
           ),
         );
       },
@@ -176,22 +139,11 @@ class _TodoScreenState extends State<TodoScreen> {
       appBar: AppBar(
         title: const Text('Todo List'),
       ),
-      body: Column(
-        children: [
-          if (_log.isNotEmpty)
-            Card(
-              margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              child: SizedBox(
-                height: 120,
-                width: double.infinity,
-                child: ListView(
-                  padding: const EdgeInsets.all(8),
-                  children: _log.map((line) => Text(line)).toList(),
-                ),
-              ),
-            ),
-          Expanded(child: _buildList()),
-        ],
+      // I
+      // body: BlocBuilder<TodoCubit, TodoState>(
+      // II
+      body: BlocBuilder<TodoBloc, TodoState>(
+        builder: (context, state) => _buildList(state),
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: _showAddDialog,

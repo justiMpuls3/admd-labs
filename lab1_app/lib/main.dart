@@ -7,12 +7,34 @@ import 'models/magazine.dart';
 import 'models/library.dart';
 import 'screens/todo_screen.dart';
 import 'models/todo.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+// I
+//import 'todos/cubit/todo_cubit.dart';
+// II
+import 'package:dio/dio.dart';
+import 'todos/bloc/todo_bloc.dart';
+import 'todos/bloc/todo_event.dart';
+import 'todos/todo_repository.dart';
 
 void main() {
-  final a = const Todo(userId: 1, id: 1, title: 'Test', completed: false);
-  final b = const Todo(userId: 1, id: 1, title: 'Test', completed: false);
-  debugPrint('${a == b}');
-  runApp(const MyApp());
+  // I
+  // final a = const Todo(userId: 1, id: 1, title: 'Test', completed: false);
+  // final b = const Todo(userId: 1, id: 1, title: 'Test', completed: false);
+  // debugPrint('${a == b}');
+  // //runApp(const MyApp());
+  //   runApp(BlocProvider(
+  //   create: (_) => TodoCubit()..load(),
+  //   child: const MyApp(),
+  // ));
+  // II
+    runApp(BlocProvider(
+    create: (_) => TodoBloc(
+      TodoRepository(
+        Dio(BaseOptions(baseUrl: 'https://jsonplaceholder.typicode.com')),
+      ),
+    )..add(LoadTodos()),
+    child: const MyApp(),
+  ));
 }
 
 class MyApp extends StatelessWidget {

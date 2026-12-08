@@ -1,12 +1,12 @@
 import 'dart:math';
+// I
+// import 'package:dio/dio.dart';
 
-import 'package:dio/dio.dart';
+// import '../models/todo.dart';
 
-import '../models/todo.dart';
-
-final _dio = Dio(BaseOptions(
-  baseUrl: 'https://jsonplaceholder.typicode.com',
-));
+// final _dio = Dio(BaseOptions(
+//   baseUrl: 'https://jsonplaceholder.typicode.com',
+// ));
 
 Future<T> withRetry<T>(
   Future<T> Function() op, {
@@ -29,16 +29,16 @@ Future<T> withRetry<T>(
     }
   }
 }
-
-Future<List<Todo>> fetchTodos({
-  String path = '/todos',
-  void Function(String)? onLog,
-}) {
-  return withRetry(() async {
-    final res = await _dio.get(path);
-    final raw = res.data as List<dynamic>;
-    return raw
-        .map((j) => Todo.fromJson(j as Map<String, dynamic>))
-        .toList();
-  }, onLog: onLog);
-}
+// I
+// Future<List<Todo>> fetchTodos({
+//   String path = '/todos',
+//   void Function(String)? onLog,
+// }) {
+//   return withRetry(() async {
+//     final res = await _dio.get(path);
+//     final raw = res.data as List<dynamic>;
+//     return raw
+//         .map((j) => Todo.fromJson(j as Map<String, dynamic>))
+//         .toList();
+//   }, onLog: onLog);
+// }
