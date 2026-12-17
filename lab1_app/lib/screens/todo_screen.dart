@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:go_router/go_router.dart';
+
+import '../auth/auth_service.dart';
+import '../models/todo.dart';
+
 import '../models/todo.dart';
 //  I
 // import '../todos/cubit/todo_cubit.dart';
@@ -138,6 +143,18 @@ class _TodoScreenState extends State<TodoScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Todo List'),
+        actions: [
+  IconButton(
+    icon: const Icon(Icons.wifi_tethering),
+    tooltip: 'Live Screen',
+    onPressed: () => context.push('/live'),
+  ),
+  IconButton(
+    icon: const Icon(Icons.logout),
+    tooltip: 'Sign Out',
+    onPressed: () => AuthService().signOut(),
+  ),
+],
       ),
       // I
       // body: BlocBuilder<TodoCubit, TodoState>(
